@@ -1,30 +1,30 @@
-# app/backend/llm_proxy/__init__.py
-from flask import Flask, g
-from .database import db
-from dotenv import load_dotenv
-import os, logging
+import logging
+import os
 
+from dotenv import load_dotenv
+from flask import Flask, g
 from flask_cors import CORS
+from flask_login import current_user, LoginManager
 from flask_migrate import Migrate
 from flask_security import Security, SQLAlchemyUserDatastore
-from flask_login import current_user, LoginManager
+from flask_sqlalchemy import SQLAlchemy
 
+from app.backend.llm_proxy.auth.google_oauth import google_bp, google_oauth
+# Models
+from app.backend.llm_proxy.models.db_models import Conversation
+from app.backend.llm_proxy.models.db_models import Message
+from app.backend.llm_proxy.models.db_models import User, APIKey, Role, roles_users
+from app.backend.llm_proxy.routes.api_keys import api_keys_bp
 # Blueprints
-from .routes.ask import ask_bp
-from .routes.conversations import conversations_bp
-from .routes.auth import auth_bp
-from .routes.apikeys import apikeys_bp
-from .routes.llm_routes import llm_bp
-from .routes.config_models import config_models_bp
-from .auth.google_oauth import google_bp, google_oauth
+from app.backend.llm_proxy.routes.ask import ask_bp
+from app.backend.llm_proxy.routes.auth import auth_bp
+from app.backend.llm_proxy.routes.config_models import config_models_bp
+from app.backend.llm_proxy.routes.conversations import conversations_bp
+from app.backend.llm_proxy.routes.llm_routes import llm_bp
 
-# Modeller
-from .models.conversation import Conversation
-from .models.message import Message
-from .models.models import User, APIKey, Role, roles_users
-
-security        = Security()
-user_datastore  = SQLAlchemyUserDatastore(db, User, Role)
+security = Security()
+user_datastore = SQLAlchemyUserDatastore(db, User, Role)
+db = SQLAlchemy()
 
 
 def create_app() -> Flask:
@@ -107,7 +107,7 @@ def create_app() -> Flask:
     # ---------- Blueprints ----------
     app.register_blueprint(ask_bp,             url_prefix="/ask")
     app.register_blueprint(auth_bp,            url_prefix="/auth")
-    app.register_blueprint(apikeys_bp,         url_prefix="/apikeys")
+    app.register_blueprint(api_keys_bp,         url_prefix="/apikeys")
     app.register_blueprint(llm_bp,             url_prefix="/api")
     app.register_blueprint(google_bp,         url_prefix="/auth")
     app.register_blueprint(google_oauth,    url_prefix="/auth")

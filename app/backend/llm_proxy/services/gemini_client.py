@@ -1,7 +1,7 @@
-# app/backend/llm_proxy/services/gemini_client.py
 from google import genai
 import time
-from .base_client import BaseLLMClient
+from app.backend.llm_proxy.services.base_client import BaseLLMClient
+
 
 class GeminiClient(BaseLLMClient):
     """Google Gemini wrapper with real streaming when available."""
@@ -23,7 +23,7 @@ class GeminiClient(BaseLLMClient):
                     parts = getattr(getattr(cand0, "content", None), "parts", None)
                     if parts:
                         return "".join(getattr(p, "text", "") for p in parts)
-            except Exception:
+            except:
                 pass
 
             return str(resp)
@@ -53,7 +53,7 @@ class GeminiClient(BaseLLMClient):
                             parts = getattr(content, "parts", None) if content else None
                             if parts:
                                 piece = "".join(getattr(p, "text", "") for p in parts) or None
-                    except Exception:
+                    except:
                         piece = None
 
                 if piece:
@@ -71,7 +71,7 @@ class GeminiClient(BaseLLMClient):
                             parts = getattr(getattr(cand0, "content", None), "parts", None)
                             if parts:
                                 text = "".join(getattr(p, "text", "") for p in parts)
-                    except Exception:
+                    except:
                         text = None
                 if text is None:
                     text = str(final)
@@ -92,7 +92,7 @@ class GeminiClient(BaseLLMClient):
                         parts = getattr(getattr(cand0, "content", None), "parts", None)
                         if parts:
                             text = "".join(getattr(p, "text", "") for p in parts)
-                except Exception:
+                except:
                     text = None
             if text is None:
                 text = str(final)

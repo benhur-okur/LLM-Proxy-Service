@@ -1,6 +1,6 @@
-# app/backend/llm_proxy/services/llm_router.py
 from typing import Iterable
-from .client_registry import CLIENT_REGISTRY
+from app.backend.llm_proxy.services.client_registry import CLIENT_REGISTRY
+
 
 class LLMRouter:
     def __init__(self, config):

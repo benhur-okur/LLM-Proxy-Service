@@ -1,7 +1,5 @@
-# app/utils/crypto.py
-
 import os
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet  # TODO: ?
 from dotenv import load_dotenv
 
 # Load .env if not already loaded
@@ -15,9 +13,11 @@ if not key:
 
 fernet = Fernet(key.encode())
 
+
 def encrypt_api_key(plain_text_key: str) -> str:
     """Encrypts the API key for secure storage"""
     return fernet.encrypt(plain_text_key.encode()).decode()
+
 
 def decrypt_api_key(encrypted_key: str) -> str:
     """Decrypts the stored encrypted API key"""

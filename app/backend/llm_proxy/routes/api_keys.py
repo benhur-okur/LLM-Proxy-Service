@@ -1,13 +1,15 @@
 from flask import Blueprint, request, jsonify
 from flask_login import login_required, current_user
-from ..database import db
-from ..models.models import APIKey
-from ..validators.api_key_validators import validate_api_key_by_provider
-from ..utils.crypto import encrypt_api_key, decrypt_api_key
 
-apikeys_bp = Blueprint('apikeys', __name__)
+from app import db
+from app.backend.llm_proxy.models.db_models import APIKey
+from app.backend.llm_proxy.validators.api_key_validators import validate_api_key_by_provider
+from app.backend.llm_proxy.utils.crypto import encrypt_api_key, decrypt_api_key
 
-@apikeys_bp.route('/', methods=['GET'])
+api_keys_bp = Blueprint('apikeys', __name__)
+
+
+@api_keys_bp.route('/', methods=['GET'])
 @login_required
 def get_api_keys():
     user_id = int(current_user.get_id())
@@ -20,7 +22,8 @@ def get_api_keys():
     } for key in keys]
     return jsonify(result), 200
 
-@apikeys_bp.route('/', methods=['POST'])
+
+@api_keys_bp.route('/', methods=['POST'])
 @login_required
 def add_api_key():
     data = request.get_json() or {}
@@ -37,7 +40,8 @@ def add_api_key():
     db.session.commit()
     return jsonify({"message": "API key added successfully", "id": new_key.id}), 201
 
-@apikeys_bp.route('/<int:key_id>', methods=['PUT'])
+
+@api_keys_bp.route('/<int:key_id>', methods=['PUT'])
 @login_required
 def update_api_key(key_id):
     data = request.get_json() or {}
@@ -57,7 +61,8 @@ def update_api_key(key_id):
     db.session.commit()
     return jsonify({'message': 'API key updated successfully'}), 200
 
-@apikeys_bp.route('/<int:key_id>', methods=['DELETE'])
+
+@api_keys_bp.route('/<int:key_id>', methods=['DELETE'])
 @login_required
 def delete_api_key(key_id):
     user_id = int(current_user.get_id())
@@ -70,7 +75,8 @@ def delete_api_key(key_id):
     db.session.commit()
     return jsonify({'message': 'API key deleted successfully'}), 200
 
-@apikeys_bp.route('/validate', methods=['POST'])
+
+@api_keys_bp.route('/validate', methods=['POST'])
 @login_required
 def validate_api_key():
     data = request.get_json() or {}

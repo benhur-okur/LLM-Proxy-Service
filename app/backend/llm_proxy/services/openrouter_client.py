@@ -1,7 +1,8 @@
 import requests
 import json
 import os
-from .base_client import BaseLLMClient
+from app.backend.llm_proxy.services.base_client import BaseLLMClient
+
 
 class OpenRouterClient(BaseLLMClient):
     def ask(self, prompt: str, api_key: str, model: str) -> str:
@@ -31,7 +32,7 @@ class OpenRouterClient(BaseLLMClient):
                 # log the errors
                 try:
                     print("OpenRouter error:", resp.status_code, resp.text)
-                except Exception:
+                except:
                     pass
                 raise
 

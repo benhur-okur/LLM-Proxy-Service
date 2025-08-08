@@ -1,5 +1,6 @@
 from openai import OpenAI
-from .base_client import BaseLLMClient
+from app.backend.llm_proxy.services.base_client import BaseLLMClient
+
 
 class OpenAIClient(BaseLLMClient):
     def ask(self, prompt: str, api_key: str, model: str) -> str:

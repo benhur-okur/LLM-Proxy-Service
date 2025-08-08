@@ -1,5 +1,6 @@
 import anthropic
-from .base_client import BaseLLMClient
+from app.backend.llm_proxy.services.base_client import BaseLLMClient
+
 
 class ClaudeClient(BaseLLMClient):
     def ask(self, prompt: str, api_key: str, model: str) -> str:

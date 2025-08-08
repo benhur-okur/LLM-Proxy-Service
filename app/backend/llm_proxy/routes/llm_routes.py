@@ -1,16 +1,14 @@
-# app/backend/llm_proxy/routes/llm_routes.py
-
 from flask import Blueprint, request, jsonify
 from flask_security import auth_required, current_user, login_required
 
-from ..database import db
-from ..models.models import User, APIKey
-from ..services.llm_router import LLMRouter
-from ..config import Config as LLMConfig
-from ..utils.crypto import decrypt_api_key
+from app.backend.llm_proxy.models.db_models import User, APIKey
+from app.backend.llm_proxy.services.llm_router import LLMRouter
+from app.backend.llm_proxy.config import Config as LLMConfig
+from app.backend.llm_proxy.utils.crypto import decrypt_api_key
 
 llm_bp = Blueprint("llm", __name__)
 router = LLMRouter(config=LLMConfig())
+
 
 @llm_bp.route("/proxy", methods=["POST"])
 @login_required
@@ -25,7 +23,7 @@ def proxy_llm():
     # Giriş yapan kullanıcı
     try:
         user_id = int(current_user.get_id())
-    except Exception:
+    except:
         return jsonify({"error": "Unauthorized"}), 401
 
     user = User.query.get(user_id)
@@ -38,7 +36,7 @@ def proxy_llm():
     if key_row:
         try:
             user_api_key = decrypt_api_key(key_row.key_value)
-        except Exception:
+        except:
             # decrypt hatası olursa root anahtara düşebiliriz (opsiyonel) - bunu düşünme aşamaısnayım şu an !
             user_api_key = None
 

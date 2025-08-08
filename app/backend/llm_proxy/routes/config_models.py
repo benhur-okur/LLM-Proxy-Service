@@ -1,8 +1,8 @@
-# backend/app/routes/config_models.py
 from flask import Blueprint, jsonify, current_app
-from ..config import Config
+from app.backend.llm_proxy.config import Config
 
 config_models_bp = Blueprint("config_models", __name__)
+
 
 @config_models_bp.route("/models", methods=["GET"])
 def get_models():
@@ -26,4 +26,3 @@ def get_models():
         models_list = []
 
     return jsonify(models_list), 200
-

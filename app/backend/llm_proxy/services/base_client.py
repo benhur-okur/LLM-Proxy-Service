@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Iterable
 
+
 class BaseLLMClient(ABC):
     """
     Every concrete client must implement these two methods.

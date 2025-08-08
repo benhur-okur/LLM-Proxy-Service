@@ -1,11 +1,12 @@
-# app/backend/llm_proxy/routes/auth.py
 from flask import Blueprint, request, jsonify, session
 from flask_login import login_required, current_user, login_user, logout_user
-from ..database import db
-from ..models.models import User
 from flask_security.utils import hash_password, verify_password
 
+from app import db
+from app.backend.llm_proxy.models.db_models import User
+
 auth_bp = Blueprint("auth", __name__)
+
 
 @auth_bp.route("/register", methods=["POST"])
 def register():
@@ -32,6 +33,7 @@ def register():
     db.session.commit()
     return jsonify({"message": "Kayıt başarılı"}), 201
 
+
 @auth_bp.route("/login", methods=["POST"])
 def login():
     data = request.get_json() or {}
@@ -51,6 +53,7 @@ def login():
     login_user(user, remember=True)
     return jsonify({"message": "Giriş başarılı"}), 200
 
+
 @auth_bp.route("/me", methods=["GET"])
 @login_required
 def me():
@@ -60,6 +63,7 @@ def me():
         "username": current_user.username,
         "created_at": current_user.created_at.isoformat() if current_user.created_at else None,
     }), 200
+
 
 @auth_bp.route("/logout", methods=["POST"])
 @login_required

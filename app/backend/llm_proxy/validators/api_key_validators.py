@@ -1,5 +1,6 @@
 import requests
 
+
 def verify_openai_api_key(api_key: str) -> bool:
     url = "https://api.openai.com/v1/models"
     headers = {"Authorization": f"Bearer {api_key}"}
@@ -24,6 +25,7 @@ def verify_openai_api_key(api_key: str) -> bool:
         print(f"[OpenAI Key Validation Error]: {e}")
         return False
 
+
 def verify_anthropic_api_key(api_key: str) -> bool:
     url = "https://api.anthropic.com/v1/models"
     headers = {
@@ -47,6 +49,7 @@ def verify_anthropic_api_key(api_key: str) -> bool:
     except Exception as e:
         print(f"[Anthropic Key Validation Error]: {e}")
         return False
+
 
 def verify_grok_api_key(api_key: str) -> bool:
     url = "https://openrouter.ai/api/v1/chat/completions"
@@ -74,6 +77,7 @@ def verify_grok_api_key(api_key: str) -> bool:
         print(f"[Grok Key Validation Error]: {e}")
         return False
 
+
 def verify_gemini_api_key(api_key: str) -> bool:
     url = f"https://generativelanguage.googleapis.com/v1/models?key={api_key}"
     try:
@@ -85,6 +89,7 @@ def verify_gemini_api_key(api_key: str) -> bool:
     except Exception as e:
         print(f"[Gemini Key Validation Error]: {e}")
         return False
+
 
 def validate_api_key_by_provider(model_name: str, key_value: str) -> tuple[bool, str]:
     provider = model_name.lower()

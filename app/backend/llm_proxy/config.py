@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 
 load_dotenv()  # .env dosyasını yükle
 
+
 class Config:
     def __init__(self, config_path: str = None):
         if config_path is None:
@@ -29,7 +30,7 @@ class Config:
         key_ref = model_config.get("default_api_key")
         if key_ref and key_ref.startswith("env:"):
             env_var = key_ref.split(':', 1)[1]
-            print(f"Using environment variable for API key: {env_var}") # Buryaa gelebiliyoruz
+            print(f"Using environment variable for API key: {env_var}")
             return os.getenv(env_var)
 
         return key_ref

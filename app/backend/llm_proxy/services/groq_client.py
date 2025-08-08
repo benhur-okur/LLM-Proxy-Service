@@ -1,8 +1,9 @@
 import requests
 import json
-from .base_client import BaseLLMClient
+from app.backend.llm_proxy.services.base_client import BaseLLMClient
 
-class GroqClient(BaseLLMClient):
+
+class GroqClient(BaseLLMClient): # TODO: This is not xAI's Grok!
     def ask(self, prompt: str, api_key: str, model: str) -> str:
         chunks = self.stream(prompt, api_key, model)
         return ''.join(chunks)

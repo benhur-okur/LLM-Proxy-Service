@@ -1,11 +1,12 @@
-# app/backend/llm_proxy/auth/google_oauth.py
+import os
+import secrets
 
-import os, secrets
 from flask import redirect, url_for, current_app, session, Blueprint
 from flask_dance.contrib.google import make_google_blueprint, google
-from ..database import db
-from ..models.models import User
 from flask_security.utils import login_user, hash_password
+
+from app import db
+from app.backend.llm_proxy.models.db_models import User
 
 # 1) Google-Dance blueprint, callback'i /auth/google/callback adresine yönlendirsin:
 google_bp = make_google_blueprint(
@@ -25,10 +26,12 @@ google_bp.session.authorization_url_params = {"prompt": "select_account"}
 # 3) Blueprint’e login ve callback rotalarını ekleyelim
 google_oauth = Blueprint("google_oauth", __name__)
 
+
 @google_oauth.route("/google/login")
 def login_with_google():
     # Bu rota SPA’dan çağrılacak:
     return redirect(url_for("google.login", _external=True))
+
 
 @google_oauth.route("/google/callback")
 def handle_google_callback():

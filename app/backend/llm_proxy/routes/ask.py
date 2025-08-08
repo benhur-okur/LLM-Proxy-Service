@@ -1,21 +1,18 @@
-# app/backend/llm_proxy/routes/ask.py
-
-from flask import Blueprint, request, jsonify, current_app, Response, stream_with_context
-import concurrent.futures
 import time
 import json
-from datetime import datetime
+import concurrent.futures
 
-#Flask-Security (session-cookie) ile koruma
+from flask import Blueprint, request, jsonify, current_app, Response, stream_with_context
+from datetime import datetime
 from flask_security import auth_required, current_user, login_required
 
-from ..services.llm_router import LLMRouter
-from ..config import Config
-from ..database import db
-from ..models.conversation import Conversation
-from ..models.message import Message
-from ..models.models import APIKey
-from ..utils.crypto import decrypt_api_key  # 
+from app import db
+from app.backend.llm_proxy.services.llm_router import LLMRouter
+from app.backend.llm_proxy.config import Config
+from app.backend.llm_proxy.models.db_models import Conversation
+from app.backend.llm_proxy.models.db_models import Message
+from app.backend.llm_proxy.models.db_models import APIKey
+from app.backend.llm_proxy.utils.crypto import decrypt_api_key
 
 ask_bp = Blueprint('ask', __name__)
 
