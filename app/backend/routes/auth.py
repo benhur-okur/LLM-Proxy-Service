@@ -3,7 +3,7 @@ from flask_login import login_required, current_user, login_user, logout_user
 from flask_security.utils import hash_password, verify_password
 
 from app import db
-from app.backend.llm_proxy.models.db_models import User
+from app.backend.models.db_models import User
 
 auth_bp = Blueprint("auth", __name__)
 

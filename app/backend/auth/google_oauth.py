@@ -1,4 +1,3 @@
-import os
 import secrets
 
 from flask import redirect, url_for, current_app, session, Blueprint
@@ -6,12 +5,12 @@ from flask_dance.contrib.google import make_google_blueprint, google
 from flask_security.utils import login_user, hash_password
 
 from app import db
-from app.backend.llm_proxy.models.db_models import User
+from app.backend.models.db_models import User
 
 # 1) Google-Dance blueprint, callback'i /auth/google/callback adresine yönlendirsin:
 google_bp = make_google_blueprint(
-    client_id=os.getenv("GOOGLE_CLIENT_ID"),
-    client_secret=os.getenv("GOOGLE_CLIENT_SECRET"),
+    client_id=current_app.config.get("GOOGLE_CLIENT_ID"),
+    client_secret=current_app.config.get("GOOGLE_CLIENT_SECRET"),
     scope=[
         "openid",
         "https://www.googleapis.com/auth/userinfo.email",

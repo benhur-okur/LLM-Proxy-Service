@@ -1,24 +1,33 @@
 import requests
 import json
-import os
-from app.backend.llm_proxy.services.base_client import BaseLLMClient
+
+from flask import current_app
+
+from app.backend.builders.llm_builder import LLMBuilder
+from app.backend.enums import LLMModels
 
 
-class OpenRouterClient(BaseLLMClient):
-    def ask(self, prompt: str, api_key: str, model: str) -> str:
-        return ''.join(self.stream(prompt, api_key, model))
+class OpenRouterClient(LLMBuilder):
+    def __init__(self, model_name, api_key=None):
+        model_name = model_name
+        super().__init__(model_name=model_name, api_key=api_key)
 
-    def stream(self, prompt: str, api_key: str, model: str):
+    def ask(self, prompt: str) -> str:
+        return ''.join(self.stream(prompt))
+
+    def stream(self, prompt: str):
         url = "https://openrouter.ai/api/v1/chat/completions"
+        app_public_url = current_app.config.get("APP_PUBLIC_URL", "http://localhost:3000")
+        app_name = current_app.config.get("APP_NAME", "LLM Proxy Service")
         headers = {
-            "Authorization": f"Bearer {api_key}",
+            "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
-            "HTTP-Referer": os.getenv("APP_PUBLIC_URL", "http://localhost:3000"),
-            "X-Title": os.getenv("APP_NAME", "LLM Proxy Service"),
+            "HTTP-Referer": app_public_url,
+            "X-Title": app_name,
         }
 
         payload = {
-            "model": model,
+            "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
             "max_tokens": 1024,
             "stream": True
@@ -49,3 +58,19 @@ class OpenRouterClient(BaseLLMClient):
                 content = data.get("choices", [{}])[0].get("delta", {}).get("content")
                 if content:
                     yield content
+
+    @staticmethod
+    def get_default_key():
+        return current_app.config.get("OPENROUTER_KEY")
+
+    @staticmethod
+    def get_supported_models():
+        # TODO: Add supported models.
+        supported_models = [
+            LLMModels.MIXTRAL_8x7b_INSTRUCT.value
+        ]
+        return supported_models
+
+    def validate_api_key(self) -> tuple[bool, str]:
+        # TODO: validate the API key by making a test request
+        return True, ""

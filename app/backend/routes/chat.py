@@ -7,50 +7,26 @@ from datetime import datetime
 from flask_security import auth_required, current_user, login_required
 
 from app import db
-from app.backend.llm_proxy.services.llm_router import LLMRouter
-from app.backend.llm_proxy.config import Config
-from app.backend.llm_proxy.models.db_models import Conversation
-from app.backend.llm_proxy.models.db_models import Message
-from app.backend.llm_proxy.models.db_models import APIKey
-from app.backend.llm_proxy.utils.crypto import decrypt_api_key
+from app.backend.builders.managers.llm_manager import LLMManager
+from app.backend.models.db_models import Conversation
+from app.backend.models.db_models import Message
+from app.backend.models.db_models import APIKey
+from app.backend.utils.chat_utils import ChatUtils
+from app.backend.utils.crypto import decrypt_api_key
 
 ask_bp = Blueprint('ask', __name__)
-
-config = Config()
-llm_router = LLMRouter(config)
 
 
 @ask_bp.route('/', methods=['POST'])
 @login_required
 def ask():
     data = request.json or {}
-
     prompt = data.get("prompt")
     model_name = data.get("model_name")
     user_api_key = data.get("user_api_key") 
-
-    if not prompt or not model_name:
-        return jsonify({"error": "prompt and model_name are required"}), 400
-
-    user_id = int(current_user.get_id())
-
-    if not user_api_key:
-        key_entry = APIKey.query.filter_by(user_id=user_id, model_name=model_name).first()
-        if key_entry:
-            try:
-                user_api_key = decrypt_api_key(key_entry.key_value)
-            except Exception as e:
-                return jsonify({"error": f"Failed to decrypt API key: {str(e)}"}), 500
-
-    try:
-        response = llm_router.route_to_model(
-            model_name=model_name,
-            prompt=prompt,
-            user_api_key=user_api_key
-        )
-        return jsonify({"response": response})
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    user_id = current_user.get_id()
+    response = ChatUtils.ask(prompt, model_name, user_api_key, user_id)
+    return jsonify(response.__dict__), response.response_code
 
 
 @ask_bp.route('/chat', methods=['POST'])
@@ -103,13 +79,8 @@ def multi_model_chat():
                     return {"success": False, "error": f"Decryption failed: {str(e)}"}
 
         try:
-            response = llm_router.route_to_model(
-                model_name=model_name,
-                prompt=prompt,
-                user_api_key=model_api_key
-            )
+            response = LLMManager.ask(prompt, model_name, model_api_key)
 
-            
             if conv:
                 model_msg = Message(
                     conversation_id=conv.id,
@@ -167,11 +138,11 @@ def multi_model_chat_stream():
                 if key_entry:
                     try:
                         model_api_key = decrypt_api_key(key_entry.key_value)
-                    except Exception as e:
+                    except:
                         yield f"data: {json.dumps({'modelName': model, 'error': 'API key decryption failed', 'done': True})}\n\n"
                         continue
             try:
-                streams[model] = llm_router.route_to_model_stream(model, prompt, model_api_key)
+                streams[model] = LLMManager.stream(prompt, model, model_api_key)
             except Exception as e:
                 current_app.logger.error(f"Stream setup error: {e}")
                 yield f"data: {json.dumps({'modelName': model, 'error': str(e), 'done': True})}\n\n"

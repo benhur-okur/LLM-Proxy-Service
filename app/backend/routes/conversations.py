@@ -2,9 +2,9 @@ from flask import Blueprint, request, jsonify
 from flask_security import auth_required, current_user, login_required
 
 from app import db
-from app.backend.llm_proxy.models.db_models import Conversation
-from app.backend.llm_proxy.models.db_models import Message
-from app.backend.llm_proxy.utils.conversations_utils import ConversationsUtils
+from app.backend.models.db_models import Conversation
+from app.backend.models.db_models import Message
+from app.backend.utils.conversations_utils import ConversationsUtils
 
 conversations_bp = Blueprint('conversations_bp', __name__, url_prefix='/conversations')
 
@@ -12,7 +12,7 @@ conversations_bp = Blueprint('conversations_bp', __name__, url_prefix='/conversa
 @conversations_bp.route('', methods=['GET'])
 @login_required
 def get_user_conversations():
-    user_id = int(current_user.get_id())
+    user_id = current_user.get_id()
     response = ConversationsUtils.get_user_conversations(user_id)
     return jsonify(response.__dict__), response.response_code
 
@@ -20,9 +20,9 @@ def get_user_conversations():
 @conversations_bp.route('', methods=['POST'])
 @login_required
 def create_conversation():
-    user_id = int(current_user.get_id())
-    data = request.get_json() or {}
-    title = (data.get('title') or '').strip() or "New Conversation"
+    user_id = current_user.get_id()
+    data = request.get_json(silent=True) or {}
+    title = data.get('title') or "New Conversation"
     response = ConversationsUtils.create_conversation(user_id, title)
     return jsonify(response.__dict__), response.response_code
 
@@ -30,32 +30,9 @@ def create_conversation():
 @conversations_bp.route('/<int:conv_id>', methods=['GET'])
 @login_required
 def get_conversation(conv_id):
-    user_id = int(current_user.get_id())
-    conv = Conversation.query.filter_by(id=conv_id, user_id=user_id).first()
-    if not conv:
-        return jsonify({"msg": "Could not find conversation!"}), 404
-
-    # created_at yerine timestamp üzerinden kronolojik sıralama
-    messages = Message.query.\
-        filter_by(conversation_id=conv.id).\
-        order_by(Message.timestamp.asc()).all()
-
-    msgs = [{
-        'id': msg.id,
-        'role': msg.sender,          # modelde sender alanı var
-        'modelName': msg.model_name,
-        'content': msg.content,
-        'created_at': msg.timestamp.isoformat()
-    } for msg in messages]
-
-    return jsonify({
-        'id': conv.id,
-        'title': conv.title,
-        'messages': msgs,
-        'created_at': conv.created_at.isoformat(),
-        'updated_at': conv.updated_at.isoformat(),
-        'selected_models': conv.selected_models or []
-    }), 200
+    user_id = current_user.get_id()
+    response = ConversationsUtils.get_conversation(user_id, conv_id)
+    return jsonify(response.__dict__), response.response_code
 
 
 @conversations_bp.route('/<int:conv_id>', methods=['DELETE'])

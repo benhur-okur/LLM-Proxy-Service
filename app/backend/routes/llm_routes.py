@@ -1,13 +1,12 @@
 from flask import Blueprint, request, jsonify
 from flask_security import auth_required, current_user, login_required
 
-from app.backend.llm_proxy.models.db_models import User, APIKey
-from app.backend.llm_proxy.services.llm_router import LLMRouter
-from app.backend.llm_proxy.config import Config as LLMConfig
-from app.backend.llm_proxy.utils.crypto import decrypt_api_key
+from app.backend.builders.managers.llm_manager import LLMManager
+from app.backend.models.db_models import User, APIKey
+from app.backend.builders.llm_builder import LLMBuilder
+from app.backend.utils.crypto import decrypt_api_key
 
 llm_bp = Blueprint("llm", __name__)
-router = LLMRouter(config=LLMConfig())
 
 
 @llm_bp.route("/proxy", methods=["POST"])
@@ -42,13 +41,13 @@ def proxy_llm():
 
     # 2) Kullanıcıda yoksa root anahtar (Config)
     if not user_api_key:
-        user_api_key = router.config.get_api_key(model)
+        user_api_key = LLMBuilder.get_default_key(model)
 
     if not user_api_key:
         return jsonify({"error": f"No API key available for model '{model}'"}), 400
 
     try:
-        response = router.route_to_model(model, prompt, user_api_key)
+        response = LLMManager.ask(prompt, model, user_api_key)
         return jsonify({"response": response}), 200
     except ValueError as ve:
         return jsonify({"error": str(ve)}), 400

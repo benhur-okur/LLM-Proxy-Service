@@ -2,9 +2,9 @@ from flask import Blueprint, request, jsonify
 from flask_login import login_required, current_user
 
 from app import db
-from app.backend.llm_proxy.models.db_models import APIKey
-from app.backend.llm_proxy.validators.api_key_validators import validate_api_key_by_provider
-from app.backend.llm_proxy.utils.crypto import encrypt_api_key, decrypt_api_key
+from app.backend.models.db_models import APIKey
+from app.backend.utils.api_keys_utils import APIKeysUtils
+from app.backend.utils.crypto import encrypt_api_key, decrypt_api_key
 
 api_keys_bp = Blueprint('apikeys', __name__)
 
@@ -79,15 +79,8 @@ def delete_api_key(key_id):
 @api_keys_bp.route('/validate', methods=['POST'])
 @login_required
 def validate_api_key():
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     model_name = data.get('model_name')
-    key_value = data.get('key_value')
-
-    if not model_name or not key_value:
-        return jsonify({'valid': False, 'error': 'model_name and key_value are required'}), 400
-
-    try:
-        is_valid, error_msg = validate_api_key_by_provider(model_name, key_value)
-        return jsonify({"valid": is_valid, "error": error_msg}), 200
-    except Exception as e:
-        return jsonify({'valid': False, 'error': str(e)}), 500
+    api_key = data.get('key_value')
+    response = APIKeysUtils.validate_api_key(model_name, api_key)
+    return jsonify(response.__dict__), response.response_code

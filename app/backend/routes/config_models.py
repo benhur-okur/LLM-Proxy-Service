@@ -1,15 +1,13 @@
-from flask import Blueprint, jsonify, current_app
-from app.backend.llm_proxy.config import Config
+from flask import Blueprint, jsonify
+
+from app.backend.builders.managers.llm_manager import LLMManager
 
 config_models_bp = Blueprint("config_models", __name__)
 
 
 @config_models_bp.route("/models", methods=["GET"])
 def get_models():
-    if not hasattr(current_app, "config_manager"):
-        current_app.config_manager = Config()
-    # Config sınıfını kullanarak config_data'yı al
-    models_data = current_app.config_manager.get_all_models()
+    models_data = LLMManager.get_supported_models_dict()
     models_list = []
 
     if isinstance(models_data, dict):

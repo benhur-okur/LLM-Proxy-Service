@@ -97,3 +97,4 @@ app.frontend.env.production.local
 app.frontend.npm-debug.log*
 app.frontend.yarn-debug.log*
 app.frontend.yarn-error.log*
+/config/prp.cfg
