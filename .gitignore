@@ -73,3 +73,28 @@ ehthumbs.db
 Desktop.ini
 # JetBrains IDEs / PyCharm
 .idea/
+
+###############################################################################
+#  Frontend                                                                   #
+###############################################################################
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# testing
+/coverage
+
+# production
+/build
+
+# misc
+app.frontend.DS_Store
+app.frontend.env.local
+app.frontend.env.development.local
+app.frontend.env.test.local
+app.frontend.env.production.local
+app.frontend.npm-debug.log*
+app.frontend.yarn-debug.log*
+app.frontend.yarn-error.log*
+/config/prp.cfg
